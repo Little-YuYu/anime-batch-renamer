@@ -88,8 +88,8 @@
 
 ## 🧠 TMDB 识别与缓存
 
-- **离线库** `tmdb离线库.txt`：成功查询与失败查询都写入；再次查询先查内存、再查离线库，最后才联网
-- **分析结果缓存** `分析结果缓存.txt`：缓存键是「完整路径 + 修改时间」，文件改名后会挂到新路径/新名字
+- **离线库** `tmdb离线库.txt`：只保存识别成功的标题与季集；再次查询先查内存、再查离线库，最后才联网
+- **分析结果缓存** `分析结果缓存.txt`：保存每个文件上次的分析结果（**查不到的空结果也保存**），缓存键是「完整路径 + 修改时间」；文件改名后会挂到新路径/新名字
 - 扫描完成后日志会告诉你结果来源，例如：
 
   ```text
@@ -112,7 +112,7 @@
 - **建表**：`BuildRows` 6 路并行 — 37.5 秒 → **23.3 秒**
 - **扫描进度**：每秒打印「已找到 N 个视频文件 / 正在建表…」，不再像卡住
 - **超时**：120 秒 → 900 秒，大目录不再被误判超时
-- **列表刷新**：WPF 只在行数据变化时重建（`DataVersion` 版本门控），日志刷屏不再拖慢界面
+- **列表刷新**：WPF 列表改为 `DataVersion` 版本门控 —— 日志刷屏不再触发整表重建
 - **收尾**：只重建一次表格；只写变化的单元格；缓存行颜色与 ToolTip；日志输出「列表收尾耗时 X 秒」
 - **分析**：只查没有缓存的缺失文件 — 6431 命中 + 4 缺失 → 只查 4 个
 - **写盘**：离线库、分析缓存、TMDB 日志全部后台线程写，不阻塞界面
@@ -121,7 +121,7 @@
 
 - [最新正式版](https://github.com/Little-YuYu/anime-batch-renamer/releases/latest) **v9.2.3.0** — 稳定，推荐普通用户使用
 - [最新测试版](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.2.7.7-beta) **v9.2.7.7-beta** — 额外的电影识别/电影命名、搜索定位等实验功能；可能不稳定
-- [全部 Releases](https://github.com/Little-YuYu/anime-batch-renamer/releases) — 历史版本
+- [全部 Releases](https://github.com/Little-YuYu/anime-batch-renamer/releases) — 已发布的版本
 
 **近期有较大改动的正式版**（均有独立 Release 可直接下载）：
 
@@ -169,7 +169,7 @@
 
 - `build.ps1` 里的 `$nas` 默认为空（不同步）；想同步到自己的共享目录就在副本里填上路径
 - 自检：`.\build\动漫批量重命名.exe --selftest`，会生成 `selftest.log`
-- 回退到旧版本：`.\tools\回退.ps1 -Ver 9.2.0`
+- 回退到旧版本：`.\tools\回退.ps1 -Ver 9.2.0`（需要本地有对应的历史版本快照）
 
 ## 📁 项目结构
 
@@ -177,8 +177,8 @@
 |---|---|
 | `src\NamingEngine.cs` | 文件名解析、模板渲染、等价判定 |
 | `src\MovieNaming.cs` | 电影文件名解析（beta） |
-| `src\Tmdb.cs` / `src\Store.cs` | TMDB 查询、离线库、分析缓存 |
-| `src\Ui.cs` | WinForms 引擎：扫描、分析、列表、改名/撤销、自检 |
+| `src\Tmdb.cs` / `src\Store.cs` | TMDB 查询与匹配；离线库、改名/撤销、设置与历史存储 |
+| `src\Ui.cs` | WinForms 引擎：扫描、分析、列表、改名/撤销 |
 | `src\RenameDesktop.cs` / `.xaml` | WPF 外壳：窗口、列表、设置浮层、日志、菜单 |
 | `src\SelfTest.cs` | 104 条自检 |
 | `docs\` | README 用截图与 banner |
@@ -208,7 +208,7 @@ mkv、mp4、avi、mov、m4v、ts、m2ts、wmv、flv、rmvb、rm、mpg、mpeg、w
 
 ## 🔐 隐私
 
-- 工具完全本地运行；只有点击 TMDB 分析时才把**片名/年份**发给 TMDB API
+- 工具完全本地运行；只有执行 TMDB 分析（手动点击，或开启「载入后自动分析」）时才把**片名/年份**发给 TMDB API
 - TMDB API Key 只保存在本机 exe 目录的 `settings.ini` 中，仓库、Release 均不含任何 Key
 - 仓库源码已清理本机路径、内网地址与配置；请勿把 `settings.ini`、`tmdb离线库.txt`、`分析结果缓存.txt`、`tmdb日志.txt` 等本机数据提交回来
 
