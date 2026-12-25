@@ -1,0 +1,23 @@
+# 构建产物 / 历史快照（体积大，不入库）
+build/
+历史版本/
+src_备份_*/
+对照表/
+dist/
+*.exe
+*.bak
+
+# 本机配置与运行数据（含 TMDB API Key / 离线库 / 日志）
+settings.ini
+settings.*.bak
+片名对照表.ini
+tmdb离线库*.txt
+tmdb日志*.txt
+分析结果缓存.txt
+重命名历史.log
+selftest.log
+mvdbg.txt
+
+# 编辑器
+.vs/
+*.user
