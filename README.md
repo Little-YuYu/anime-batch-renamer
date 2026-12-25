@@ -6,7 +6,6 @@
 [![下载总量](https://img.shields.io/github/downloads/Little-YuYu/anime-batch-renamer/total?label=%E4%B8%8B%E8%BD%BD&color=2ea44f)](https://github.com/Little-YuYu/anime-batch-renamer/releases)
 ![平台](https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Windows%2010%20%2F%2011-0078D6?logo=windows&logoColor=white)
 ![.NET](https://img.shields.io/badge/.NET%20Framework-4.0-512BD4?logo=dotnet&logoColor=white)
-![自检](https://img.shields.io/badge/%E8%87%AA%E6%A3%80-104%20%E6%9D%A1%E9%80%9A%E8%BF%87-2ea44f)
 
 **一个给本地番剧 / 电影整理文件名的 Windows 小工具。**
 读取文件名里的片名、季集、字幕组和规格，结合 TMDB 中文名生成干净统一的文件名；全程先预览，确认勾选后再改。
