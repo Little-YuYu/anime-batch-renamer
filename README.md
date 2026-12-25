@@ -24,21 +24,29 @@
 - 🔍 **片名搜索定位**（beta）— 输入关键词点回车，直接跳到对应片名
 - 🎬 **电影识别**（beta）— 自动判断电影/剧场版，按电影命名规则处理
 - ↩️ **可撤销** — 「撤销」「更改历史」随时回看与回滚
-- 🧪 **自带自检** — `--selftest` 共 104 项检查，覆盖解析、改名、录制、界面与性能回归
+- 🧪 **自带自检** — `--selftest` 共 104 项检查，覆盖解析、改名、撤销、界面与性能回归
 
 ## 📸 界面预览
 
-### 主界面：分析、预览、再重命名
+### 主界面
 
-![主界面](docs/screenshots/main.png)
+<p align="center">
+  <a href="docs/screenshots/main.png" title="点击查看原图">
+    <img src="docs/screenshots/main.png" width="100%" alt="主界面：分析、预览、再重命名">
+  </a>
+</p>
 
-> 演示样片：12 个视频文件 → 分析并预览 → TMDB 分析 12/12 → 中文片名与季集自动填入。下方运行日志会记录扫描耗时、缓存来源、实时分析数量与耗时。
+> 演示样片：12 个视频文件 → 分析并预览 → TMDB 分析 12/12 → 中文片名与季集自动填入。下方运行日志会记录扫描耗时、缓存来源、实时分析数量与耗时。点击图片可查看原图。
 
 ### 命名规则和 TMDB 设置
 
-![命名规则和 TMDB 设置](docs/screenshots/settings.png)
+<p align="center">
+  <a href="docs/screenshots/settings.png" title="点击查看原图">
+    <img src="docs/screenshots/settings.png" width="100%" alt="命名规则和 TMDB 设置">
+  </a>
+</p>
 
-> 可配置命名模板、默认季号、集数位数；重排规格 / 省略重复容器 / 用文件夹名补标题 / 包含子文件夹；中文名优先简体 / 使用 TMDB 中文名 / 采用 TMDB 季集 / 载入后自动分析；以及 TMDB API Key 与离线库导入/导出。
+> 可配置命名模板、默认季号、集数位数；重排规格 / 省略重复容器 / 用文件夹名补标题 / 包含子文件夹；中文名优先简体 / 使用 TMDB 中文名 / 采用 TMDB 季集 / 载入后自动分析；以及 TMDB API Key 与离线库导入/导出。点击图片可查看原图。
 
 ## 🚀 快速开始
 
@@ -99,39 +107,33 @@
 
 对局域网 SMB（如 `\\NAS\影视\动漫`）6435 个文件实测过的优化：
 
-| 环节 | 优化 | 效果 |
-|---|---|---|
-| 扫描枚举 | 按层 4 路并行 | 54.1 秒 → **46.9 秒** |
-| 建表 | `BuildRows` 6 路并行 | 37.5 秒 → **23.3 秒** |
-| 扫描进度 | 每秒打印「已找到 N 个视频文件 / 正在建表…」 | 不再像卡住 |
-| 超时 | 120 秒 → 900 秒（大目录不再被误判超时） | — |
-| 列表刷新 | WPF 只在行数据变化时重建；`DataVersion` 版本门控 | 日志刷屏不再拖慢界面 |
-| 收尾 | 只重建一次表格；只写变化的单元格；缓存行颜色与 ToolTip | 日志会输出「列表收尾耗时 X 秒」 |
-| 分析 | 只查没有缓存的缺失文件 | 6431 命中 + 4 缺失 → 只查 4 个 |
-| 写盘 | 离线库、分析缓存、TMDB 日志全部后台线程写 | 不阻塞界面 |
+- **扫描枚举**：按层 4 路并行 — 54.1 秒 → **46.9 秒**
+- **建表**：`BuildRows` 6 路并行 — 37.5 秒 → **23.3 秒**
+- **扫描进度**：每秒打印「已找到 N 个视频文件 / 正在建表…」，不再像卡住
+- **超时**：120 秒 → 900 秒，大目录不再被误判超时
+- **列表刷新**：WPF 只在行数据变化时重建（`DataVersion` 版本门控），日志刷屏不再拖慢界面
+- **收尾**：只重建一次表格；只写变化的单元格；缓存行颜色与 ToolTip；日志输出「列表收尾耗时 X 秒」
+- **分析**：只查没有缓存的缺失文件 — 6431 命中 + 4 缺失 → 只查 4 个
+- **写盘**：离线库、分析缓存、TMDB 日志全部后台线程写，不阻塞界面
 
 ## 📦 下载与版本
 
-| 渠道 | 说明 |
-|---|---|
-| [最新正式版](https://github.com/Little-YuYu/anime-batch-renamer/releases/latest) | **v9.2.3.0** — 稳定，推荐普通用户使用 |
-| [最新测试版](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.2.7.7-beta) | **v9.2.7.7-beta** — 额外的电影识别/电影命名、搜索定位等实验功能；可能不稳定 |
-| [全部 Releases](https://github.com/Little-YuYu/anime-batch-renamer/releases) | 历史大版本 |
+- [最新正式版](https://github.com/Little-YuYu/anime-batch-renamer/releases/latest) **v9.2.3.0** — 稳定，推荐普通用户使用
+- [最新测试版](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.2.7.7-beta) **v9.2.7.7-beta** — 额外的电影识别/电影命名、搜索定位等实验功能；可能不稳定
+- [全部 Releases](https://github.com/Little-YuYu/anime-batch-renamer/releases) — 历史版本
 
 **近期有较大改动的正式版**（均有独立 Release 可直接下载）：
 
-| 版本 | 改动 |
-|---|---|
-| [v9.2.3.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.2.3.0) | 合入流畅性改动：列表按数据版本刷新、收尾单次重建、并行建表/枚举、只查缓存缺失文件 |
-| [v9.2.2.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.2.2.0) | SMB 卡顿与缓存重跑修复；写盘移后台；失败结果也缓存 |
-| [v9.2.1.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.2.1.0) | 番剧 TMDB 匹配修复：年份提示、中文保底、新版离线库 |
-| [v9.2.0.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.2.0.0) | 新增分析结果缓存 |
-| [v9.1.9.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.1.9.0) | 合入界面改进：独立小窗、自绘 Win11 右键菜单 |
-| [v9.1.8.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.1.8.0) | 修无意义改名：标签顺序/大小写等价判定 |
-| [v9.1.7.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.1.7.0) | SMB 卡顿根治：UI 线程不再做目录检查 |
-| [v9.1.6.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.1.6.0) | 固定设置浮层与确认框样式 |
-| [v9.1.5.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.1.5.0) | 最大化不再盖住任务栏 |
-| [v9.1.4.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.1.4.0) | 标题括号别名处理修复 |
+- [v9.2.3.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.2.3.0) — 合入流畅性改动：列表按数据版本刷新、收尾单次重建、并行建表/枚举、只查缓存缺失文件
+- [v9.2.2.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.2.2.0) — SMB 卡顿与缓存重跑修复；写盘移后台；失败结果也缓存
+- [v9.2.1.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.2.1.0) — 番剧 TMDB 匹配修复：年份提示、中文保底、新版离线库
+- [v9.2.0.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.2.0.0) — 新增分析结果缓存
+- [v9.1.9.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.1.9.0) — 合入界面改进：独立小窗、自绘 Win11 右键菜单
+- [v9.1.8.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.1.8.0) — 修无意义改名：标签顺序/大小写等价判定
+- [v9.1.7.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.1.7.0) — SMB 卡顿根治：UI 线程不再做目录检查
+- [v9.1.6.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.1.6.0) — 固定设置浮层与确认框样式
+- [v9.1.5.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.1.5.0) — 最大化不再盖住任务栏
+- [v9.1.4.0](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.1.4.0) — 标题括号别名处理修复
 
 > 每个 Release 资产统一命名为 `AnimeBatchRenamer.<版本号>.exe`，正文里带完整 SHA-256 与更新说明。
 
