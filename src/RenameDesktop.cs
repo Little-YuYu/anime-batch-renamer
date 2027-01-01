@@ -98,15 +98,19 @@ namespace AnimeRenamer
             var templateField = new StackPanel { Margin = new Thickness(0, 0, 15, 5) };
             content.Children.Add(templateField);
             templateField.Children.Add(new TextBlock { Text = "命名模板", Margin = new Thickness(0, 0, 0, 4) });
-            var templateRow = new DockPanel { LastChildFill = true };
+            System.Windows.Controls.Grid.SetIsSharedSizeScope(content, true);
+            var templateRow = new Grid();
+            templateRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            templateRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, SharedSizeGroup = "SettingsRowButtons" });
             templateField.Children.Add(templateRow);
             var template = new TextBox { Text = txtTpl.Text, MinHeight = 31, VerticalContentAlignment = VerticalAlignment.Center };
             RenameDesktop.AttachWin11TextMenu(template);
             var reset = new Button { Content = "恢复默认模板", Margin = new Thickness(8, 0, 0, 0), MinHeight = 33, VerticalAlignment = VerticalAlignment.Center };
             reset.Click += delegate { template.Text = "{title}.{se}{tags}.{group}"; };
             reset.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(210, 220, 232, 247));
-            DockPanel.SetDock(reset, System.Windows.Controls.Dock.Right);
+            System.Windows.Controls.Grid.SetColumn(reset, 1);
             templateRow.Children.Add(reset);
+            System.Windows.Controls.Grid.SetColumn(template, 0);
             templateRow.Children.Add(template);
 
             var numbers = new StackPanel { Orientation = Orientation.Horizontal };
@@ -126,21 +130,19 @@ namespace AnimeRenamer
                 return check;
             }).ToArray();
             content.Children.Add(new TextBlock { Text = "TMDB API Key", Margin = new Thickness(0, 5, 0, 5) });
+            var keyRow = new Grid { Margin = new Thickness(0, 0, 15, 5) };
+            keyRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            keyRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, SharedSizeGroup = "SettingsRowButtons" });
+            content.Children.Add(keyRow);
             var key = new PasswordBox { Password = txtKey.Text, MinHeight = 31, Padding = new Thickness(8, 0, 8, 0), VerticalContentAlignment = VerticalAlignment.Center,
                 Style = (Style)owner.FindResource(typeof(PasswordBox)) };
-            key.Margin = new Thickness(0, 0, 15, 5);   // 与 Field() 的容器右边距一致，API Key 框才能和命名模板框一样长
-            key.HorizontalAlignment = HorizontalAlignment.Left;
-            key.SetBinding(System.Windows.FrameworkElement.WidthProperty,
-                new System.Windows.Data.Binding("ActualWidth") { Source = template, Mode = System.Windows.Data.BindingMode.OneWay });
             RenameDesktop.AttachWin11PasswordMenu(key);
-            content.Children.Add(key);
-            var commands = new WrapPanel { Margin = new Thickness(0, 13, 0, 0) };
-            content.Children.Add(commands);
-            RenameDesktop.AddButton(commands, "导入离线库", delegate { DesktopAction("Import", null); });
-            RenameDesktop.AddButton(commands, "导出离线库", delegate { DesktopAction("Export", null); });
-            RenameDesktop.AddButton(commands, "清空缓存", delegate { DesktopAction("ClearCaches", null); });
-            RenameDesktop.AddButton(commands, "取消", delegate { RenameDesktop.CloseSettings(dialog); });
-            RenameDesktop.AddButton(commands, "保存", delegate
+            System.Windows.Controls.Grid.SetColumn(key, 0);
+            keyRow.Children.Add(key);
+            var saveButton = new Button { Content = "保存", Margin = new Thickness(8, 0, 0, 0), MinHeight = 33, VerticalAlignment = VerticalAlignment.Center };
+            saveButton.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(220, 176, 213, 252));
+            saveButton.FontWeight = FontWeights.SemiBold;
+            saveButton.Click += delegate
             {
                 int parsedSeason, parsedWidth;
                 if (!int.TryParse(season.Text, out parsedSeason) || parsedSeason < 0 || parsedSeason > 99
@@ -164,15 +166,19 @@ namespace AnimeRenamer
                 SaveSettingsFromUi();          // 保存设置即可，列表先不动
                 RenameDesktop.CloseSettings(dialog);
                 Info("设置已保存（列表未更新，点「分析并预览」后按新设置重算）");
-            });
+            };
+            System.Windows.Controls.Grid.SetColumn(saveButton, 1);
+            keyRow.Children.Add(saveButton);
+            var commands = new WrapPanel { Margin = new Thickness(0, 13, 0, 0) };
+            content.Children.Add(commands);
+            RenameDesktop.AddButton(commands, "导入离线库", delegate { DesktopAction("Import", null); });
+            RenameDesktop.AddButton(commands, "导出离线库", delegate { DesktopAction("Export", null); });
+            RenameDesktop.AddButton(commands, "清空缓存", delegate { DesktopAction("ClearCaches", null); });
+            RenameDesktop.AddButton(commands, "取消", delegate { RenameDesktop.CloseSettings(dialog); });
             foreach (Button button in commands.Children)
             {
-                bool save = (string)button.Content == "保存";
-                button.Background = new System.Windows.Media.SolidColorBrush(save
-                    ? System.Windows.Media.Color.FromArgb(220, 176, 213, 252)
-                    : System.Windows.Media.Color.FromArgb(210, 220, 232, 247));
+                button.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(210, 220, 232, 247));
                 button.MinHeight = 33;
-                if (save) button.FontWeight = FontWeights.SemiBold;
             }
             RenameDesktop.ShowSettingsOverlay(dialog);
         }
@@ -859,7 +865,7 @@ namespace AnimeRenamer
             AttachWin11TextMenu(output);
             editors.Children.Add(input);
             editors.Children.Add(output);
-            Grid.SetColumn(output, 1);
+            System.Windows.Controls.Grid.SetColumn(output, 1);
             AddButton(buttons, "转换", delegate { engine.DesktopTemplate = templateField.Text; output.Text = engine.DesktopConvert(input.Text); });
             AddButton(buttons, "复制结果", delegate { if (output.Text.Length > 0) Clipboard.SetText(output.Text); });
             AddButton(buttons, "清空", delegate { input.Clear(); output.Clear(); });
