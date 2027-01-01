@@ -120,7 +120,6 @@
 ## 📦 下载与版本
 
 - [最新正式版](https://github.com/Little-YuYu/anime-batch-renamer/releases/latest) **v9.2.3.8** — 稳定，推荐普通用户使用
-- [最新测试版](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.2.8.4-beta) **v9.2.8.4-beta** — 额外的电影识别/电影命名、搜索定位等实验功能；可能不稳定
 - [全部 Releases](https://github.com/Little-YuYu/anime-batch-renamer/releases) — 已发布的正式版
 
 > **GitHub 只发布正式版，beta 版不上传、不保留。** beta 只在本机测试用。
