@@ -95,10 +95,19 @@ namespace AnimeRenamer
             var dialog = RenameDesktop.Dialog(owner, "命名规则和 TMDB", 590, 520);
             var content = new StackPanel { Margin = new Thickness(20) };
             RenameDesktop.SetDialogContent(dialog, new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
-            var template = RenameDesktop.Field(content, "命名模板", txtTpl.Text);
-            var reset = new Button { Content = "恢复默认模板", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 7) };
+            var templateField = new StackPanel { Margin = new Thickness(0, 0, 15, 5) };
+            content.Children.Add(templateField);
+            templateField.Children.Add(new TextBlock { Text = "命名模板", Margin = new Thickness(0, 0, 0, 4) });
+            var templateRow = new DockPanel { LastChildFill = true };
+            templateField.Children.Add(templateRow);
+            var template = new TextBox { Text = txtTpl.Text, MinHeight = 31, VerticalContentAlignment = VerticalAlignment.Center };
+            RenameDesktop.AttachWin11TextMenu(template);
+            var reset = new Button { Content = "恢复默认模板", Margin = new Thickness(8, 0, 0, 0), MinHeight = 33, VerticalAlignment = VerticalAlignment.Center };
             reset.Click += delegate { template.Text = "{title}.{se}{tags}.{group}"; };
-            content.Children.Add(reset);
+            reset.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(210, 220, 232, 247));
+            DockPanel.SetDock(reset, System.Windows.Controls.Dock.Right);
+            templateRow.Children.Add(reset);
+            templateRow.Children.Add(template);
 
             var numbers = new StackPanel { Orientation = Orientation.Horizontal };
             content.Children.Add(numbers);
@@ -120,6 +129,9 @@ namespace AnimeRenamer
             var key = new PasswordBox { Password = txtKey.Text, MinHeight = 31, Padding = new Thickness(8, 0, 8, 0), VerticalContentAlignment = VerticalAlignment.Center,
                 Style = (Style)owner.FindResource(typeof(PasswordBox)) };
             key.Margin = new Thickness(0, 0, 15, 5);   // 与 Field() 的容器右边距一致，API Key 框才能和命名模板框一样长
+            key.HorizontalAlignment = HorizontalAlignment.Left;
+            key.SetBinding(System.Windows.FrameworkElement.WidthProperty,
+                new System.Windows.Data.Binding("ActualWidth") { Source = template, Mode = System.Windows.Data.BindingMode.OneWay });
             RenameDesktop.AttachWin11PasswordMenu(key);
             content.Children.Add(key);
             var commands = new WrapPanel { Margin = new Thickness(0, 13, 0, 0) };
