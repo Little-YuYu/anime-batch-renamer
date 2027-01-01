@@ -1653,60 +1653,39 @@ namespace AnimeRenamer
 
         bool pendingTmdbRefresh;
 
-        /// <summary>设置里的「删除离线库」：删 tmdb离线库.txt（含 .bak），并清空内存里的离线库与 TMDB 记忆缓存。</summary>
-        void DeleteOfflineLibrary()
+        /// <summary>设置里的「清空缓存」：删 tmdb离线库.txt（含 .bak）与分析结果缓存.txt（含 .bak），清对应内存缓存。</summary>
+        void ClearAllCaches()
         {
-            if (analyzing) { Info("正在分析中，等这轮结束或取消后再删除离线库"); return; }
-            int count = OfflineDb.Count;
-            string msg = "确定要删除离线库吗？\n\n"
-                + "将删除 tmdb离线库.txt（当前 " + count + " 条）和它的 .bak 备份，\n"
-                + "并清空内存中的离线库与 TMDB 记忆缓存。\n\n"
-                + "不会删除：分析结果缓存、片名对照表、改名历史、视频文件（分析结果缓存请用另一个「删除分析缓存」按钮）。\n"
-                + "删除后下次 TMDB 分析需要重新联网；如果分析结果缓存还在，已有缓存的片仍会直接复用。\n\n"
+            if (analyzing) { Info("正在分析中，等这轮结束或取消后再清空缓存"); return; }
+            int offCount = OfflineDb.Count;
+            int cacheCount; lock (analysisCacheLock) cacheCount = analysisCache.Count;
+            string msg = "确定要清空缓存吗？\n\n"
+                + "将删除：\n"
+                + "  · tmdb离线库.txt（当前 " + offCount + " 条）及 .bak\n"
+                + "  · 分析结果缓存.txt（当前 " + cacheCount + " 条）及 .bak\n\n"
+                + "并清空内存里的离线库、TMDB 记忆缓存和按文件的分析结果缓存。\n\n"
+                + "不会删除：片名对照表、改名历史、视频文件、settings.ini。\n"
+                + "清空后下次 TMDB 分析会重新联网查询所有文件。\n\n"
                 + "此操作不可撤销。";
             bool ok;
-            if (DesktopConfirm != null) ok = DesktopConfirm("删除离线库", msg, "删除", "取消", false);
-            else ok = MessageBox.Show(msg, "删除离线库", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+            if (DesktopConfirm != null) ok = DesktopConfirm("清空缓存", msg, "清空", "取消", false);
+            else ok = MessageBox.Show(msg, "清空缓存", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
                 MessageBoxDefaultButton.Button2) == DialogResult.Yes;
-            if (!ok) { Info("已取消删除离线库"); return; }
+            if (!ok) { Info("已取消清空缓存"); return; }
             try
             {
                 OfflineDb.Clear();
                 tmdb.ClearCache();
-                if (File.Exists(OfflineDbPath)) File.Delete(OfflineDbPath);
-                if (File.Exists(OfflineDbPath + ".bak")) File.Delete(OfflineDbPath + ".bak");
-                Info("已删除离线库（" + count + " 条），并清空 TMDB 记忆缓存；下次分析会重新联网查询");
-            }
-            catch (Exception ex) { Info("删除离线库失败：" + RenameOps.Describe(ex)); }
-        }
-
-        /// <summary>设置里的「删除分析缓存」：删 分析结果缓存.txt 并清空内存里的按文件分析缓存（不动离线库）。</summary>
-        void DeleteAnalysisCache()
-        {
-            if (analyzing) { Info("正在分析中，等这轮结束或取消后再删除分析缓存"); return; }
-            int count;
-            lock (analysisCacheLock) count = analysisCache.Count;
-            string msg = "确定要删除分析结果缓存吗？\n\n"
-                + "将删除 分析结果缓存.txt（当前 " + count + " 条）并清空内存里的分析结果缓存。\n\n"
-                + "不会删除：离线库、片名对照表、改名历史、视频文件。\n"
-                + "删除后下次点「TMDB 分析」（或开启自动分析）会重新查询所有文件；离线库/内存缓存还在时仍会先命中它们，不一定联网。\n\n"
-                + "此操作不可撤销。";
-            bool ok;
-            if (DesktopConfirm != null) ok = DesktopConfirm("删除分析缓存", msg, "删除", "取消", false);
-            else ok = MessageBox.Show(msg, "删除分析缓存", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
-                MessageBoxDefaultButton.Button2) == DialogResult.Yes;
-            if (!ok) { Info("已取消删除分析缓存"); return; }
-            try
-            {
                 lock (analysisCacheLock) analysisCache.Clear();
                 lastRestoredCount = 0;
+                if (File.Exists(OfflineDbPath)) File.Delete(OfflineDbPath);
+                if (File.Exists(OfflineDbPath + ".bak")) File.Delete(OfflineDbPath + ".bak");
                 if (File.Exists(AnalysisCachePath)) File.Delete(AnalysisCachePath);
                 if (File.Exists(AnalysisCachePath + ".bak")) File.Delete(AnalysisCachePath + ".bak");
-                Info("已删除分析结果缓存（" + count + " 条）；下次分析会重新查询所有文件");
+                Info("已清空缓存：离线库 " + offCount + " 条、分析结果缓存 " + cacheCount + " 条；下次分析会重新联网查询所有文件");
             }
-            catch (Exception ex) { Info("删除分析缓存失败：" + RenameOps.Describe(ex)); }
+            catch (Exception ex) { Info("清空缓存失败：" + RenameOps.Describe(ex)); }
         }
-
         void DesktopTmdbClick()
         {
             bool force = RegisterAnalyzeClick(DateTime.Now);
