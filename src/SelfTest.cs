@@ -183,6 +183,23 @@ namespace AnimeRenamer
             TmdbService.MapSeason(r2.Seasons, st2, 2, 5, true, out sb2, out eb2, out hb2);
             Check(sb2 == 2 && eb2 == 5, "文件名已写 S02E05 → 保持 S" + sb2.ToString("00") + "E" + eb2.ToString("00"));
 
+            // 同组已有「Season 2 - 12」这种季内编号的文件 → 13 是第 2 季第 13 集，不能再当整部累计折成 S02E01
+            List<Row> localGroup = new List<Row>();
+            Row lr12 = new Row(); lr12.OrigSeason = 2; lr12.OrigEpisode = 12; localGroup.Add(lr12);
+            Row lr13 = new Row(); lr13.OrigSeason = 2; lr13.OrigEpisode = 13; localGroup.Add(lr13);
+            HashSet<int> localHints = RenameForm.GetSeasonLocalHints(localGroup, r2.Seasons);
+            Check(localHints.Contains(2), "同组有 Season 2 - 12 → 判定第 2 季按季内编号");
+            int sl1, el1; string hl1;
+            TmdbService.MapSeason(r2.Seasons, st2, 2, 13, false, null, out sl1, out el1, out hl1, localHints.Contains(2));
+            Check(sl1 == 2 && el1 == 13, "同组有 Season 2 - 12 时，Season 2 - 13 保持 S" + sl1.ToString("00") + "E" + el1.ToString("00") + "（" + hl1 + "）");
+            List<Row> cumulGroup = new List<Row>();
+            for (int ep = 13; ep <= 25; ep++) { Row cr = new Row(); cr.OrigSeason = 2; cr.OrigEpisode = ep; cumulGroup.Add(cr); }
+            HashSet<int> cumulHints = RenameForm.GetSeasonLocalHints(cumulGroup, r2.Seasons);
+            Check(!cumulHints.Contains(2), "只有 Season 2 - 13…25（没有季内小编号）→ 仍按整部累计编号");
+            int sc1, ec1; string hc1;
+            TmdbService.MapSeason(r2.Seasons, st2, 2, 13, false, null, out sc1, out ec1, out hc1, cumulHints.Contains(2));
+            Check(sc1 == 2 && ec1 == 1, "没有季内编号证据时 Season 2 - 13 仍按累计 → S02E01（" + hc1 + "）");
+
             // 「第3季 第12集」：TMDB 该季只有 8 集，但 12 没超过前两季合计 18，不能硬折成 S02E04
             TmdbShow three = new TmdbShow();
             three.Seasons.Add(new SeasonInfo(1, 8));

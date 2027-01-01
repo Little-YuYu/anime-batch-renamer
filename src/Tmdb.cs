@@ -787,7 +787,7 @@ namespace AnimeRenamer
 
         public static void MapSeason(List<SeasonInfo> seasons, List<int> partStarts, int hintSeason,
             int fileEpisode, bool explicitSE, List<int> episodePartStarts,
-            out int season, out int episode, out string how)
+            out int season, out int episode, out string how, bool preferSeasonLocal = false)
         {
             season = hintSeason; episode = fileEpisode; how = "文件名";
             if (season <= 0) season = 1;
@@ -838,6 +838,15 @@ namespace AnimeRenamer
                 }
                 if (target != null)
                 {
+                    // 同组文件里已经有本季的「季内编号」（例如已有 Season 2 - 12），
+                    // 这一季的文件就是按本季第 N 集编的：13 也表示本季第 13 集，不能折成第 2 季第 1 集。
+                    if (preferSeasonLocal && fileEpisode >= 1 && fileEpisode <= target.Episodes)
+                    {
+                        season = hintSeason;
+                        episode = fileEpisode;
+                        how = "同组有本季季内编号的文件，按季内编号：第 " + hintSeason + " 季第 " + fileEpisode + " 集";
+                        return;
+                    }
                     if (fileEpisode >= 1 && fileEpisode <= target.Episodes)
                     {
                         // 还要看是不是"整部连编"的集号：例如 2nd Season - 13～25（S1 有 12 集），

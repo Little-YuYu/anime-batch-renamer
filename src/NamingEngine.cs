@@ -9,10 +9,10 @@ namespace AnimeRenamer
 {
     public static class AppInfo
     {
-        public const string Version = "9.2.7.7-beta";
+        public const string Version = "9.2.7.9-beta";
         public const string Title = "动漫批量重命名";
             public static bool Selftest = false;   // --selftest 时不自动扫描（自检构造窗体会去扫真实目录，拖慢/干扰计时）
-        public const string UserAgent = "AnimeRenamer/9.2.7.7-beta";
+        public const string UserAgent = "AnimeRenamer/9.2.7.9-beta";
     }
 
     public class NameOptions

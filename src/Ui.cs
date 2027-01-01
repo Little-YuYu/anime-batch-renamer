@@ -1679,6 +1679,28 @@ namespace AnimeRenamer
             AsyncTmdb(force);
         }
 
+        /// <summary>
+        /// 同一组文件里如果已经有本季的「季内编号」（如 Season 2 - 12，集号没有超过前面各季合计），
+        /// 说明这一季是按本季第 N 集编号的；该季整组都不能再按「整部累计编号」折算。
+        /// </summary>
+        internal static HashSet<int> GetSeasonLocalHints(List<Row> group, List<SeasonInfo> seasons)
+        {
+            HashSet<int> local = new HashSet<int>();
+            if (group == null || seasons == null) return local;
+            foreach (Row r0 in group)
+            {
+                if (r0.OrigExplicitSE || r0.OrigSeason <= 1 || r0.OrigEpisode < 1) continue;
+                int before = 0;
+                for (int k = 0; k < seasons.Count; k++)
+                {
+                    SeasonInfo si = seasons[k];
+                    if (si.Number > 0 && si.Episodes > 0 && si.Number < r0.OrigSeason) before += si.Episodes;
+                }
+                if (before > 0 && r0.OrigEpisode <= before) local.Add(r0.OrigSeason);
+            }
+            return local;
+        }
+
         void AsyncTmdb(bool forceRefresh = false)
         {
             if (analyzing) { Info("正在分析中，等这次跑完再点"); return; }
@@ -1975,6 +1997,7 @@ namespace AnimeRenamer
                             }
                             if (needNames) tmdb.EnsureSeasonNames(show);
 
+                            HashSet<int> seasonLocalHints = GetSeasonLocalHints(group, show.Seasons);
                             foreach (Row r in group)
                             {
                                 if (!r.TitleFromMap) r.TmdbTitle = show.Name;
@@ -1999,7 +2022,7 @@ namespace AnimeRenamer
                                 string how;
                                 TmdbService.MapSeason(show.Seasons, tmdb.GetPartStarts(show),
                                     hintSeason, r.OrigEpisode, r.OrigExplicitSE, tmdb.GetEpisodePartStarts(show),
-                                    out season, out episode, out how);
+                                    out season, out episode, out how, seasonLocalHints.Contains(hintSeason));
                                 if (byNameHow.Length > 0) how = byNameHow + how;
                                 r.TmdbSeason = season;
                                 r.TmdbEpisode = episode;
@@ -2128,19 +2151,38 @@ namespace AnimeRenamer
         bool UnpackRow(Row r, string data)
         {
             string[] p = data.Split('\u001F');
-            if (p.Length < 9) return false;
-            r.IsMovie = p[0] == "1";
-            r.MovieCandidate = p[1] == "1";
-            int my; int.TryParse(p[2], out my); r.MovieYear = my;
-            r.TmdbTitle = p[3] ?? "";
-            int s, e; int.TryParse(p[4], out s); int.TryParse(p[5], out e);
-            r.TmdbSeason = s; r.TmdbEpisode = e;
-            r.TmdbNote = p[6] ?? "";
-            r.OrigTitle = p[7] ?? "";
-            int os, oe; int.TryParse(p[8], out os); int.TryParse(p.Length > 9 ? p[9] : "-1", out oe);
-            r.OrigSeason = os; r.OrigEpisode = oe;
-            r.OrigExplicitSE = p.Length > 10 && p[10] == "1";
-            return true;
+            if (p.Length >= 11)
+            {
+                r.IsMovie = p[0] == "1";
+                r.MovieCandidate = p[1] == "1";
+                int my; int.TryParse(p[2], out my); r.MovieYear = my;
+                r.TmdbTitle = p[3] ?? "";
+                int s, e; int.TryParse(p[4], out s); int.TryParse(p[5], out e);
+                r.TmdbSeason = s; r.TmdbEpisode = e;
+                r.TmdbNote = p[6] ?? "";
+                r.OrigTitle = p[7] ?? "";
+                int os, oe; int.TryParse(p[8], out os); int.TryParse(p[9], out oe);
+                r.OrigSeason = os; r.OrigEpisode = oe;
+                r.OrigExplicitSE = p[10] == "1";
+                return true;
+            }
+            if (p.Length >= 7)
+            {
+                // 正式版旧格式（8 段，没有电影字段）：共用 分析结果缓存.txt 时要能读
+                r.IsMovie = false;
+                r.MovieCandidate = false;
+                r.MovieYear = 0;
+                r.TmdbTitle = p[0] ?? "";
+                int s, e; int.TryParse(p[1], out s); int.TryParse(p[2], out e);
+                r.TmdbSeason = s; r.TmdbEpisode = e;
+                r.TmdbNote = p[3] ?? "";
+                r.OrigTitle = p[4] ?? "";
+                int os, oe; int.TryParse(p[5], out os); int.TryParse(p[6], out oe);
+                r.OrigSeason = os; r.OrigEpisode = oe;
+                r.OrigExplicitSE = p.Length > 7 && p[7] == "1";
+                return true;
+            }
+            return false;
         }
 
         /// <summary>把上次的结果套到这次扫描出来的行上（同一文件内容没变才用）。</summary>
