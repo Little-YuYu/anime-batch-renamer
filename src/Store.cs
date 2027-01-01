@@ -231,6 +231,12 @@ namespace AnimeRenamer
             }
         }
 
+        /// <summary>清空内存里的离线库（配合删除磁盘文件用）。</summary>
+        public static void Clear()
+        {
+            lock (gate) { map.Clear(); }
+        }
+
         static string Norm(string title)
         {
             if (title == null) return "";

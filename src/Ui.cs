@@ -1653,6 +1653,33 @@ namespace AnimeRenamer
 
         bool pendingTmdbRefresh;
 
+        /// <summary>设置里的「删除离线库」：删 tmdb离线库.txt（含 .bak），并清空内存里的离线库与 TMDB 记忆缓存。</summary>
+        void DeleteOfflineLibrary()
+        {
+            if (analyzing) { Info("正在分析中，等这轮结束或取消后再删除离线库"); return; }
+            int count = OfflineDb.Count;
+            string msg = "确定要删除离线库吗？\n\n"
+                + "将删除 tmdb离线库.txt（当前 " + count + " 条）和它的 .bak 备份，\n"
+                + "并清空内存中的离线库与 TMDB 记忆缓存。\n\n"
+                + "不会删除：分析结果缓存、片名对照表、改名历史、视频文件。\n"
+                + "删除后下次 TMDB 分析需要重新联网（已有分析结果缓存的文件仍直接用缓存；要全量重查就 4 秒内连点三次「TMDB 分析」）。\n\n"
+                + "此操作不可撤销。";
+            bool ok;
+            if (DesktopConfirm != null) ok = DesktopConfirm("删除离线库", msg, "删除", "取消", false);
+            else ok = MessageBox.Show(msg, "删除离线库", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+            if (!ok) { Info("已取消删除离线库"); return; }
+            try
+            {
+                OfflineDb.Clear();
+                tmdb.ClearCache();
+                if (File.Exists(OfflineDbPath)) File.Delete(OfflineDbPath);
+                if (File.Exists(OfflineDbPath + ".bak")) File.Delete(OfflineDbPath + ".bak");
+                Info("已删除离线库（" + count + " 条），并清空 TMDB 记忆缓存；下次分析会重新联网查询");
+            }
+            catch (Exception ex) { Info("删除离线库失败：" + RenameOps.Describe(ex)); }
+        }
+
         void DesktopTmdbClick()
         {
             bool force = RegisterAnalyzeClick(DateTime.Now);

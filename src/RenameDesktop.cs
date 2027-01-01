@@ -54,6 +54,7 @@ namespace AnimeRenamer
                 case "History": ShowHistory(); break;
                 case "Import": ClickForTest(btnImportDb); break;
                 case "Export": ClickForTest(btnExportDb); break;
+                case "DeleteOffline": DeleteOfflineLibrary(); break;
             }
         }
 
@@ -124,6 +125,7 @@ namespace AnimeRenamer
             content.Children.Add(commands);
             RenameDesktop.AddButton(commands, "导入离线库", delegate { DesktopAction("Import", null); });
             RenameDesktop.AddButton(commands, "导出离线库", delegate { DesktopAction("Export", null); });
+            RenameDesktop.AddButton(commands, "删除离线库", delegate { DesktopAction("DeleteOffline", null); });
             RenameDesktop.AddButton(commands, "取消", delegate { RenameDesktop.CloseSettings(dialog); });
             RenameDesktop.AddButton(commands, "保存", delegate
             {
