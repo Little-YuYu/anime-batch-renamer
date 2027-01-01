@@ -49,7 +49,7 @@
 
 ## 🚀 快速开始
 
-1. **下载**：打开 [Releases](https://github.com/Little-YuYu/anime-batch-renamer/releases)，最新正式版是 [`v9.2.3.8`](https://github.com/Little-YuYu/anime-batch-renamer/releases/latest)（资产名 `AnimeBatchRenamer.9.2.3.8.exe`）；想试用电影识别、搜索定位等新功能可下 [`v9.2.8.4-beta`](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.2.8.4-beta)
+1. **下载**：打开 [Releases](https://github.com/Little-YuYu/anime-batch-renamer/releases)，最新正式版是 [`v9.2.3.8`](https://github.com/Little-YuYu/anime-batch-renamer/releases/latest)（资产名 `AnimeBatchRenamer.9.2.3.8.exe`）
 2. **运行**：双击 exe 即可，单文件绿色版；需要 .NET Framework 4.0+（Windows 10/11 自带）
 3. **填 Key**：`命名 / TMDB 设置` → `TMDB API Key` → `保存`（首次使用 TMDB 分析才需要）
 4. **扫描**：选「源文件夹」→ 需要时打开「包含子文件夹」→「分析并预览」
@@ -121,7 +121,9 @@
 
 - [最新正式版](https://github.com/Little-YuYu/anime-batch-renamer/releases/latest) **v9.2.3.8** — 稳定，推荐普通用户使用
 - [最新测试版](https://github.com/Little-YuYu/anime-batch-renamer/releases/tag/v9.2.8.4-beta) **v9.2.8.4-beta** — 额外的电影识别/电影命名、搜索定位等实验功能；可能不稳定
-- [全部 Releases](https://github.com/Little-YuYu/anime-batch-renamer/releases) — 已发布的版本
+- [全部 Releases](https://github.com/Little-YuYu/anime-batch-renamer/releases) — 已发布的正式版
+
+> **GitHub 只发布正式版，beta 版不上传、不保留。** beta 只在本机测试用。
 
 **近期有较大改动的正式版**（均有独立 Release 可直接下载）：
 
@@ -156,7 +158,7 @@
 | 中等（加一个功能） | 第 2 位 +1，后两位归零 | `9.1.9.0` → `9.2.0.0` |
 | 大改（换架构 / 重写） | 第 1 位 +1，后三位归零 | `8.10.1.3` → `9.0.0.0` |
 
-- `beta` 版在版本号后加 `-beta`，每次只把最后一位 +1（满 11 进位），如 `9.2.7.9-beta`
+- `beta` 版在版本号后加 `-beta`，每次只把最后一位 +1（满 11 进位），如 `9.2.8.4-beta`
 - 自动进位脚本：`tools\版本号.ps1 -Bump p|b|m|M`（或 `-Beta`）
 
 ## 🏗️ 从源码构建
@@ -199,7 +201,7 @@
 设置里的「载入后自动分析」没开、或还没填 TMDB API Key。打开它并保存后重新「分析并预览」即可；也可以直接点「TMDB 分析」。
 
 **Q：明明有缓存，为什么日志里还有「正在查询 TMDB 0/N」？**
-现在 N 只统计**没有缓存的缺失文件**。如果日志显示 460 而不是 4，说明是旧版本；请更新到 v9.2.3.8 或 v9.2.8.4-beta 之后。
+现在 N 只统计**没有缓存的缺失文件**。如果日志显示 460 而不是 4，说明是旧版本；请更新到 v9.2.3.8 之后。
 
 **Q：怎样强制重新识别？**
 4 秒内在「TMDB 分析」上连点三次，确认后跳过离线库与分析缓存全量重查。
