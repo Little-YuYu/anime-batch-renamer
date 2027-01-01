@@ -5,6 +5,6 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyDescription("番剧文件批量重命名（TMDB 季集校正）")]
 [assembly: AssemblyProduct("动漫批量重命名")]
 [assembly: AssemblyCopyright("自用工具")]
-[assembly: AssemblyVersion("9.2.8.1")]
-[assembly: AssemblyFileVersion("9.2.8.1")]
+[assembly: AssemblyVersion("9.2.8.2")]
+[assembly: AssemblyFileVersion("9.2.8.2")]
 [assembly: ComVisible(false)]

@@ -119,6 +119,7 @@ namespace AnimeRenamer
             content.Children.Add(new TextBlock { Text = "TMDB API Key", Margin = new Thickness(0, 5, 0, 5) });
             var key = new PasswordBox { Password = txtKey.Text, MinHeight = 31, Padding = new Thickness(8, 0, 8, 0), VerticalContentAlignment = VerticalAlignment.Center,
                 Style = (Style)owner.FindResource(typeof(PasswordBox)) };
+            key.Margin = new Thickness(0, 0, 15, 5);   // 与 Field() 的容器右边距一致，API Key 框才能和命名模板框一样长
             RenameDesktop.AttachWin11PasswordMenu(key);
             content.Children.Add(key);
             var commands = new WrapPanel { Margin = new Thickness(0, 13, 0, 0) };
